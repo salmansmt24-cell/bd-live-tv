@@ -1,12 +1,24 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { channels } from "../data/channels";
+import { useEffect, useMemo, useState } from "react";
+import { channels as fallbackChannels, type Channel } from "../data/channels";
 
 const categories = ["All", "News", "Entertainment", "Sports", "Public"] as const;
 
 export default function HomePage() {
-  const [active, setActive] = useState(channels[0]);
+  const [channels, setChannels] = useState<Channel[]>(fallbackChannels);
+  const [active, setActive] = useState<Channel>(fallbackChannels[0]);
+  useEffect(() => {
+    fetch("/api/channels", { cache: "no-store" })
+      .then((response) => response.ok ? response.json() : Promise.reject(new Error("Channel API unavailable")))
+      .then((data: Channel[]) => {
+        if (Array.isArray(data) && data.length) {
+          setChannels(data);
+          setActive((current) => data.find((channel) => channel.id === current.id) ?? data[0]);
+        }
+      })
+      .catch(() => undefined);
+  }, []);
   const [category, setCategory] = useState<(typeof categories)[number]>("All");
   const [search, setSearch] = useState("");
   const visible = useMemo(() => channels.filter((channel) =>
