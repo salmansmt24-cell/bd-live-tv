@@ -11,7 +11,7 @@ export type Channel = {
 export const channels: Channel[] = [
   { id: "btv", name: "BTV", category: "Public", description: "Bangladesh Television", streamUrl: null, sourceUrl: "https://btvlive.gov.bd/channel/BTV" },
   { id: "jamuna", name: "Jamuna TV", category: "News", description: "Official Jamuna TV live broadcast", streamUrl: null, embedUrl: "https://www.youtube.com/embed/G68MgwWR_kU", sourceUrl: "https://www.jamuna.tv/index.php/live" },
-  { id: "somoy", name: "Somoy TV", category: "News", description: "Official Somoy TV live channel", streamUrl: null, embedUrl: "https://www.youtube.com/embed/live_stream?channel=UCNUFterLJ9vpFZZ0try7sLA", sourceUrl: "https://www.youtube.com/@somoytv" },
+  { id: "somoy", name: "Somoy TV", category: "News", description: "Official Somoy TV live channel", streamUrl: null, embedUrl: "https://www.youtube.com/embed/live_stream?channel=UCxHoBXkY88Tb8z1Ssj6CWsQ", sourceUrl: "https://www.youtube.com/@somoytv" },
   { id: "independent", name: "Independent TV", category: "News", description: "News and current affairs", streamUrl: null, sourceUrl: "https://www.independent24.com/" },
   { id: "channel-i", name: "Channel i", category: "Entertainment", description: "Bangla entertainment and programmes", streamUrl: null, sourceUrl: "https://www.channelionline.com/" },
   { id: "ntv", name: "NTV", category: "Entertainment", description: "Bangla television programmes", streamUrl: null, sourceUrl: "https://www.ntvbd.com/" },
