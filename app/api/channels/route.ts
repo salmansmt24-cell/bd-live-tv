@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { neon } from "@neondatabase/serverless";
-import { channels as fallbackChannels } from "../../../../data/channels";
+import { channels as fallbackChannels } from "../../../data/channels";
 
 export const dynamic = "force-dynamic";
 
