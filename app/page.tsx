@@ -36,12 +36,26 @@ export default function HomePage() {
             <div><p className="font-bold">{active.name}</p><p className="text-xs text-slate-400">{active.category} · {active.description}</p></div>
             <span className="rounded-full bg-amber-400/10 px-3 py-1 text-xs text-amber-300">Source pending</span>
           </div>
-          <div className="flex min-h-[250px] flex-col items-center justify-center bg-black/50 px-6 py-12 text-center sm:min-h-[390px]">
-            <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400/10 text-3xl text-emerald-300">▶</div>
-            <h2 className="text-xl font-bold">Stream not connected yet</h2>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-slate-400">This channel will play here once an official embeddable stream or an authorized HLS URL is configured. We do not relay pirated or unlicensed broadcasts.</p>
-            {active.sourceUrl && <a href={active.sourceUrl} target="_blank" rel="noreferrer" className="mt-5 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300">Visit official source ↗</a>}
-          </div>
+          {active.embedUrl ? (
+            <div className="aspect-video w-full bg-black">
+              <iframe
+                key={active.embedUrl}
+                src={active.embedUrl}
+                title={active.name + " official live stream"}
+                className="h-full w-full"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                allowFullScreen
+                referrerPolicy="strict-origin-when-cross-origin"
+              />
+            </div>
+          ) : (
+            <div className="flex min-h-[250px] flex-col items-center justify-center bg-black/50 px-6 py-12 text-center sm:min-h-[390px]">
+              <div className="mb-5 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-400/10 text-3xl text-emerald-300">▶</div>
+              <h2 className="text-xl font-bold">Official stream link required</h2>
+              <p className="mt-2 max-w-lg text-sm leading-6 text-slate-400">This channel will play here when its broadcaster provides an embeddable live stream or authorizes an HLS URL. We do not proxy or rebroadcast third-party streams.</p>
+              {active.sourceUrl && <a href={active.sourceUrl} target="_blank" rel="noreferrer" className="mt-5 rounded-xl bg-emerald-400 px-5 py-3 text-sm font-bold text-slate-950 hover:bg-emerald-300">Visit official source ↗</a>}
+            </div>
+          )}
         </section>
       </section>
 
