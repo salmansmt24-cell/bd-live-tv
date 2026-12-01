@@ -15,7 +15,7 @@ function usableEmbed(url?: string | null) {
     if (parsed.hostname === "btvlive.gov.bd" || parsed.hostname === "www.btvlive.gov.bd") return false;
     return parsed.hostname === "www.youtube.com" || parsed.hostname === "youtube.com" ||
       parsed.hostname === "www.youtube-nocookie.com" || parsed.hostname === "youtube-nocookie.com" ||
-      parsed.hostname === "player.vimeo.com" || parsed.hostname.endsWith(".m3u8-player.example");
+      parsed.hostname === "player.vimeo.com";
   } catch { return false; }
 }
 
