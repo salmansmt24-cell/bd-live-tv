@@ -27,7 +27,7 @@ export async function GET() {
       streamUrl: typeof row.streamUrl === "string" ? row.streamUrl : null,
       // The player is HLS/API-only. YouTube or arbitrary iframe embeds are not returned.
       embedUrl: null,
-      playbackType: typeof row.streamUrl === "string" && /\\.m3u8(?:$|\\?)/i.test(row.streamUrl) ? "hls" : "unavailable",
+      playbackType: typeof row.streamUrl === "string" && /\.m3u8(?:$|\?)/i.test(row.streamUrl) ? "hls" : "unavailable",
     }));
     return NextResponse.json(channels, {
       headers: {
