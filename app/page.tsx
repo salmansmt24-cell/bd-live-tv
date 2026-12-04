@@ -29,19 +29,14 @@ export default function HomePage() {
 
   useEffect(() => {
     let cancelled = false;
-    Promise.all([
-      fetch("/api/channels", { cache: "no-store" }),
-      fetch("/api/playlist-candidates", { cache: "no-store" }),
-    ])
-      .then(async ([channelResponse, candidateResponse]) => {
-        if (!channelResponse.ok || !candidateResponse.ok) throw new Error("Channel service unavailable.");
-        const official: Channel[] = await channelResponse.json();
-        const candidates: Channel[] = await candidateResponse.json();
-        if (!Array.isArray(official) || !Array.isArray(candidates)) throw new Error("Invalid channel response.");
-        // Avoid duplicate names; playlist imports remain visibly unverified and are not playable.
-        const known = new Set(official.map(channel => channel.name.trim().toLowerCase()));
-        const additions = candidates.filter(channel => !known.has(channel.name.trim().toLowerCase()));
-        const combined = [...official, ...additions];
+    fetch("/api/channels", { cache: "no-store" })
+      .then(async response => {
+        if (!response.ok) throw new Error("Channel service unavailable.");
+        const official: Channel[] = await response.json();
+        if (!Array.isArray(official)) throw new Error("Invalid channel response.");
+        // Show only channels with a recognized embeddable player or a configured direct stream.
+        // Imported M3U candidates remain hidden until individually verified and authorized.
+        const combined = official.filter(channel => usableEmbed(channel.embedUrl) || Boolean(channel.streamUrl));
         if (!cancelled) {
           setChannels(combined);
           if (combined.length) setActive(current => combined.find(channel => channel.id === current.id) ?? combined[0]);
