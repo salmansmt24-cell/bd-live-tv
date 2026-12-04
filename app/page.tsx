@@ -6,24 +6,10 @@ import {
   ArrowUpRight, CheckCircle2, ChevronRight, ExternalLink, Film, Globe2,
   Menu, MonitorPlay, Play, Radio, Search, ShieldCheck, Signal, Tv, X,
 } from "lucide-react";
-import { channels as fallbackChannels, type Channel } from "../data/channels";
+import type { Channel } from "../data/channels";
 
 const categories = ["All", "News", "Entertainment", "Sports", "Public"] as const;
 type Category = (typeof categories)[number];
-
-function usableEmbed(url?: string | null) {
-  if (!url) return false;
-  try {
-    const parsed = new URL(url);
-    if (parsed.protocol !== "https:") return false;
-    return [
-      "youtube.com", "www.youtube.com", "youtube-nocookie.com",
-      "www.youtube-nocookie.com", "player.vimeo.com",
-    ].includes(parsed.hostname);
-  } catch {
-    return false;
-  }
-}
 
 function ChannelMark({ name, active = false }: { name: string; active?: boolean }) {
   const initials = name.trim().split(/\\s+/).slice(0, 2).map(part => part[0] || "").join("").toUpperCase();
@@ -38,12 +24,11 @@ function Player({ channel }: { channel: Channel }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [status, setStatus] = useState("Choose a channel to begin");
   const [retry, setRetry] = useState(0);
-  const embed = usableEmbed(channel.embedUrl);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || embed || !channel.streamUrl) {
-      setStatus(embed ? "Official embedded player" : "No direct player configured");
+    if (!video || !channel.streamUrl) {
+      setStatus("No API HLS stream configured");
       return;
     }
 
@@ -129,22 +114,6 @@ function Player({ channel }: { channel: Channel }) {
     };
   }, [channel.id, channel.streamUrl, retry]);
 
-  if (embed) {
-    return (
-      <div className="relative aspect-video overflow-hidden bg-black">
-        <iframe
-          key={channel.embedUrl}
-          src={channel.embedUrl!}
-          title={`${channel.name} official player`}
-          className="h-full w-full"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-          allowFullScreen
-          referrerPolicy="strict-origin-when-cross-origin"
-        />
-      </div>
-    );
-  }
-
   if (channel.streamUrl) {
     return (
       <div className="relative aspect-video overflow-hidden bg-black">
@@ -168,11 +137,11 @@ function Player({ channel }: { channel: Channel }) {
 }
 
 export default function HomePage() {
-  const [channels, setChannels] = useState<Channel[]>(fallbackChannels);
-  const [active, setActive] = useState<Channel>(fallbackChannels.find(channel => channel.streamUrl) ?? fallbackChannels.find(channel => usableEmbed(channel.embedUrl)) ?? fallbackChannels[0]);
+  const [channels, setChannels] = useState<Channel[]>([]);
+  const [active, setActive] = useState<Channel | null>(null);
   const [category, setCategory] = useState<Category>("All");
   const [search, setSearch] = useState("");
-  const [apiStatus, setApiStatus] = useState<"loading" | "ready" | "fallback">("loading");
+  const [apiStatus, setApiStatus] = useState<"loading" | "ready" | "error">("loading");
   const [mobileMenu, setMobileMenu] = useState(false);
 
   useEffect(() => {
@@ -185,10 +154,10 @@ export default function HomePage() {
         if (cancelled) return;
         const list = result as Channel[];
         setChannels(list);
-        setActive(list.find(channel => channel.streamUrl) ?? list.find(channel => usableEmbed(channel.embedUrl)) ?? list[0]);
+        setActive(list.find(channel => channel.streamUrl) ?? list[0] ?? null);
         setApiStatus("ready");
       })
-      .catch(() => { if (!cancelled) setApiStatus("fallback"); });
+      .catch(() => { if (!cancelled) setApiStatus("error"); });
     return () => { cancelled = true; };
   }, []);
 
@@ -248,17 +217,17 @@ export default function HomePage() {
 
           <section id="watch" className="scroll-mt-24 overflow-hidden rounded-[28px] border border-white/[.1] bg-[#0b1727]/90 p-2.5 shadow-[0_30px_100px_-35px_rgba(0,0,0,.9)] sm:p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-3 pt-1 sm:px-3">
-              <div className="flex min-w-0 items-center gap-3"><ChannelMark name={active.name} active /><div className="min-w-0"><p className="truncate text-sm font-bold text-white sm:text-base">{active.name}</p><p className="mt-0.5 text-xs text-slate-500">{active.category} · {active.description}</p></div></div>
+              <div className="flex min-w-0 items-center gap-3"><ChannelMark name={active?.name ?? "Loading channels…"} active /><div className="min-w-0"><p className="truncate text-sm font-bold text-white sm:text-base">{active.name}</p><p className="mt-0.5 text-xs text-slate-500">{active ? `${active.category} · ${active.description}` : "Waiting for channel API"}</p></div></div>
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300" /> {active.streamUrl ? "API HLS source" : "API directory listing"}</span>
             </div>
-            <div className="overflow-hidden rounded-2xl border border-white/10"><Player key={active.id} channel={active} /></div>
+            <div className="overflow-hidden rounded-2xl border border-white/10">{active ? <Player key={active.id} channel={active} /> : <div className="flex aspect-video items-center justify-center bg-black text-sm text-slate-400">{apiStatus === "loading" ? "Loading channels from API…" : "No channels returned by API"}</div>}</div>
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1 pt-3 sm:px-3">
               <div className="flex items-center gap-2 text-xs text-slate-500"><MonitorPlay size={15} className="text-cyan-300" /> Selected channel</div>
-              {active.sourceUrl && <a href={active.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-200 transition hover:text-white">Broadcaster website <ExternalLink size={13} /></a>}
+              {active?.sourceUrl && <a href={active.sourceUrl} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 text-xs font-semibold text-cyan-200 transition hover:text-white">Broadcaster website <ExternalLink size={13} /></a>}
             </div>
           </section>
         </div>
-        {apiStatus === "fallback" && <div role="status" className="mt-6 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] px-4 py-3 text-sm text-amber-100/90">The live channel directory could not be refreshed. Showing the built-in channel list instead.</div>}
+        {apiStatus === "error" && <div role="status" className="mt-6 rounded-2xl border border-amber-300/20 bg-amber-300/[.06] px-4 py-3 text-sm text-amber-100/90">Channel API unavailable. No local fallback is being shown.</div>}
       </section>
 
       <section id="channels" className="mx-auto max-w-[1440px] scroll-mt-24 px-4 pb-20 pt-8 sm:px-7 lg:px-10">
