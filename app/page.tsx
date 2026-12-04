@@ -217,8 +217,8 @@ export default function HomePage() {
 
           <section id="watch" className="scroll-mt-24 overflow-hidden rounded-[28px] border border-white/[.1] bg-[#0b1727]/90 p-2.5 shadow-[0_30px_100px_-35px_rgba(0,0,0,.9)] sm:p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-3 pt-1 sm:px-3">
-              <div className="flex min-w-0 items-center gap-3"><ChannelMark name={active?.name ?? "Loading channels…"} active /><div className="min-w-0"><p className="truncate text-sm font-bold text-white sm:text-base">{active.name}</p><p className="mt-0.5 text-xs text-slate-500">{active ? `${active.category} · ${active.description}` : "Waiting for channel API"}</p></div></div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300" /> {active.streamUrl ? "API HLS source" : "API directory listing"}</span>
+              <div className="flex min-w-0 items-center gap-3"><ChannelMark name={active?.name ?? "Loading channels…"} active /><div className="min-w-0"><p className="truncate text-sm font-bold text-white sm:text-base">{active?.name ?? "Loading channels…"}</p><p className="mt-0.5 text-xs text-slate-500">{active ? `${active.category} · ${active.description}` : "Waiting for channel API"}</p></div></div>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300" /> {active?.streamUrl ? "API HLS source" : "API directory listing"}</span>
             </div>
             <div className="overflow-hidden rounded-2xl border border-white/10">{active ? <Player key={active.id} channel={active} /> : <div className="flex aspect-video items-center justify-center bg-black text-sm text-slate-400">{apiStatus === "loading" ? "Loading channels from API…" : "No channels returned by API"}</div>}</div>
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1 pt-3 sm:px-3">
@@ -239,7 +239,7 @@ export default function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {visible.map(channel => {
             const hasPlayer = Boolean(channel.streamUrl);
-            const selected = active.id === channel.id;
+            const selected = active?.id === channel.id;
             return <button key={channel.id} onClick={() => chooseChannel(channel)} className={`group flex min-w-0 items-center gap-3.5 rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 ${selected ? "border-cyan-300/40 bg-cyan-300/[.07] shadow-lg shadow-cyan-950/20" : "border-white/[.08] bg-[#0b1727]/75 hover:border-white/20 hover:bg-white/[.04]"}`}>
               <ChannelMark name={channel.name} active={selected} />
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-bold text-white">{channel.name}</span><span className="mt-1 block truncate text-xs text-slate-500">{channel.category}</span><span className={`mt-2 inline-flex items-center gap-1.5 text-[10px] font-semibold ${hasPlayer ? "text-emerald-300" : "text-slate-500"}`}><span className={`h-1.5 w-1.5 rounded-full ${hasPlayer ? "bg-emerald-300" : "bg-slate-600"}`} />{hasPlayer ? "Player configured" : "Official link only"}</span></span>
