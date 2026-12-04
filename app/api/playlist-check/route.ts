@@ -18,7 +18,7 @@ async function probe(url: string) {
     if (!response.ok) return { ok: false, reason: `manifest_http_${response.status}` };
     const body = (await response.text()).slice(0, 16000);
     if (!body.trimStart().startsWith("#EXTM3U")) return { ok: false, reason: "not_hls_manifest" };
-    const segment = body.split(/\\r?\\n/).map(line => line.trim()).find(line => line && !line.startsWith("#"));
+    const segment = body.split(/\r?\n/).map(line => line.trim()).find(line => line && !line.startsWith("#"));
     if (!segment) return { ok: false, reason: "empty_manifest" };
     const segmentUrl = new URL(segment, response.url).toString();
     const segmentController = new AbortController();
