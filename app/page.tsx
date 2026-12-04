@@ -169,7 +169,7 @@ function Player({ channel }: { channel: Channel }) {
 
 export default function HomePage() {
   const [channels, setChannels] = useState<Channel[]>(fallbackChannels);
-  const [active, setActive] = useState<Channel>(fallbackChannels.find(channel => usableEmbed(channel.embedUrl) || channel.streamUrl) ?? fallbackChannels[0]);
+  const [active, setActive] = useState<Channel>(fallbackChannels.find(channel => channel.streamUrl) ?? fallbackChannels.find(channel => usableEmbed(channel.embedUrl)) ?? fallbackChannels[0]);
   const [category, setCategory] = useState<Category>("All");
   const [search, setSearch] = useState("");
   const [apiStatus, setApiStatus] = useState<"loading" | "ready" | "fallback">("loading");
@@ -185,7 +185,7 @@ export default function HomePage() {
         if (cancelled) return;
         const list = result as Channel[];
         setChannels(list);
-        setActive(current => list.find(channel => channel.id === current.id) ?? list.find(channel => usableEmbed(channel.embedUrl) || channel.streamUrl) ?? list[0]);
+        setActive(list.find(channel => channel.streamUrl) ?? list.find(channel => usableEmbed(channel.embedUrl)) ?? list[0]);
         setApiStatus("ready");
       })
       .catch(() => { if (!cancelled) setApiStatus("fallback"); });
