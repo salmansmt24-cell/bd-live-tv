@@ -127,7 +127,7 @@ function Player({ channel }: { channel: Channel }) {
       video.removeAttribute("src");
       video.load();
     };
-  }, [channel.id, channel.streamUrl, embed, retry]);
+  }, [channel.id, channel.streamUrl, retry]);
 
   if (embed) {
     return (
@@ -199,7 +199,7 @@ export default function HomePage() {
     return matchesCategory && matchesSearch;
   }), [channels, category, search]);
 
-  const playableCount = channels.filter(channel => usableEmbed(channel.embedUrl) || Boolean(channel.streamUrl)).length;
+  const playableCount = channels.filter(channel => Boolean(channel.streamUrl)).length;
 
   function chooseChannel(channel: Channel) {
     setActive(channel);
@@ -249,7 +249,7 @@ export default function HomePage() {
           <section id="watch" className="scroll-mt-24 overflow-hidden rounded-[28px] border border-white/[.1] bg-[#0b1727]/90 p-2.5 shadow-[0_30px_100px_-35px_rgba(0,0,0,.9)] sm:p-3.5">
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-3 pt-1 sm:px-3">
               <div className="flex min-w-0 items-center gap-3"><ChannelMark name={active.name} active /><div className="min-w-0"><p className="truncate text-sm font-bold text-white sm:text-base">{active.name}</p><p className="mt-0.5 text-xs text-slate-500">{active.category} · {active.description}</p></div></div>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300" /> {usableEmbed(active.embedUrl) ? "Official player" : active.streamUrl ? "HLS source" : "Directory listing"}</span>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[.04] px-3 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-300"><span className="h-1.5 w-1.5 rounded-full bg-cyan-300" /> {active.streamUrl ? "API HLS source" : "API directory listing"}</span>
             </div>
             <div className="overflow-hidden rounded-2xl border border-white/10"><Player key={active.id} channel={active} /></div>
             <div className="flex flex-wrap items-center justify-between gap-3 px-2 pb-1 pt-3 sm:px-3">
@@ -269,7 +269,7 @@ export default function HomePage() {
         <div className="mb-6 flex gap-2 overflow-x-auto pb-2">{categories.map(item => <button key={item} onClick={() => setCategory(item)} className={`whitespace-nowrap rounded-full px-4 py-2.5 text-xs font-bold transition ${category === item ? "bg-cyan-300 text-slate-950 shadow-lg shadow-cyan-300/10" : "border border-white/10 bg-white/[.025] text-slate-400 hover:border-white/20 hover:text-white"}`}>{item}</button>)}</div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {visible.map(channel => {
-            const hasPlayer = usableEmbed(channel.embedUrl) || Boolean(channel.streamUrl);
+            const hasPlayer = Boolean(channel.streamUrl);
             const selected = active.id === channel.id;
             return <button key={channel.id} onClick={() => chooseChannel(channel)} className={`group flex min-w-0 items-center gap-3.5 rounded-2xl border p-4 text-left transition duration-200 hover:-translate-y-0.5 ${selected ? "border-cyan-300/40 bg-cyan-300/[.07] shadow-lg shadow-cyan-950/20" : "border-white/[.08] bg-[#0b1727]/75 hover:border-white/20 hover:bg-white/[.04]"}`}>
               <ChannelMark name={channel.name} active={selected} />
